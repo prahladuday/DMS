@@ -66,6 +66,14 @@ yarn-error.log
 # testing
 /coverage
 
+# Local backup/archive artifacts
+*.zip
+backup*.js
+*backup*
+Get
+Run
+cssgrid.html
+
 # Yarn
 .yarn/*
 !.yarn/patches

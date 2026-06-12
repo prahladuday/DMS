@@ -1,139 +1,101 @@
-import React, { useState } from 'react';
-import {
-  SafeAreaView,
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  Text,
-  Switch,
-} from 'react-native';
-import YouTubePlayer from './src/screens/youtubescreen';
-import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
-import LinearGradient from 'react-native-linear-gradient';
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
-const App = () => {
-  const [showPlayer, setShowPlayer] = useState(false);
-  const [isProFilter, setIsProFilter] = useState(false);
+// Screens
+import SignIn from './src/screens/components/SignIn';
+import Home from './src/screens/components/Home';
+import Inventory from './src/screens/components/Inventory';
+import Product from './src/screens/components/Products';
+import ProductDetails from './src/screens/components/ProductDetails';
+import OrderHistory from './src/screens/components/OrderHistory';
+import ProfileScreen from './src/screens/components/UserProfile'; // ✅ Used in Tab & Stack
+import AddToCart from './src/screens/components/AddToCart';
+import Checkout from './src/screens/components/FormDetails';
+import OrderCancel from './src/screens/components/OrderCancel';
+import OrderConfirm from './src/screens/components/OrderConfirm';
+import OrderDetail from './src/screens/components/OrderDetail';
+import GetOrderDetails from './src/screens/components/GetOrderDetails';
+import HierarchyScreen from './src/screens/components/HierarchyScreen';
+// Unused/Commented Screens
+// import UserProfile from './src/screens/components/signInNew';
+// import AddToCart from './src/screens/components/AddToCart';
+// import FormDetails from './src/screens/components/FormDetails';
+// import OrderConfirm from './src/screens/components/OrderConfirm';
+// import OrderCancel from './src/screens/components/OrderCancel';
 
-  const handlePress = () => {
-    setShowPlayer(true);
-  };
+// import UsageDashboard from './src/screens/components/UsageDashboard';
+// import LineChart from './src/screens/components/LineChart';
+// import YouTubePlayer from './src/screens/youtubescreen';
+// import Links from './src/screens/components/Links';
 
-  const toggleProFilter = () => setIsProFilter((prev) => !prev);
+import Theme from './src/assets/css/Theme';
 
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+// ✅ Bottom Tab Navigation
+const BottomTabs = () => {
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: '#009343',
+        tabBarInactiveTintColor: 'gray',
+        tabBarIcon: ({ focused, color, size }) => {
+          let iconName;
 
-      {/* filter toggle */}
-      <View style={styles.proFilterRow}>
+          if (route.name === 'Home') {
+            iconName = focused ? 'home' : 'home-outline';
+          } else if (route.name === 'Product') {
+            iconName = focused ? 'pricetag' : 'pricetag-outline';
+          } else if (route.name === 'Inventory') {
+            iconName = focused ? 'cube' : 'cube-outline';
+          } else if (route.name === "Order's") {
+          iconName = focused ? 'receipt' : 'receipt-outline'; // ✅ NEW ICON
+        }
 
-        <Text style={styles.proFilterLabel}>Pro Filter</Text>
-        <Switch
-          value={isProFilter}
-          onValueChange={toggleProFilter}
-          thumbColor={isProFilter ? '#ff9800' : '#ccc'}
-          trackColor={{ false: '#eee', true: '#ffd600' }}
-        />
-      </View>
-      <Text style={styles.proFilterState}>
-        Pro Filter is {isProFilter ? 'ON' : 'OFF'}
-      </Text>
-
-      {/* icons */}
-      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginVertical: 12, gap: 24 }}>
-        <TouchableOpacity onPress={handlePress} style={{ borderRadius: 24, padding: 6, backgroundColor: '#fff', elevation: 3, shadowColor: '#000', shadowOpacity: 0.12, shadowOffset: { width: 0, height: 1 }, marginHorizontal: 4 }}>
-          <FontAwesome5 name="youtube" size={40} color="#FF0000" solid />
-        </TouchableOpacity>
-        <View style={{ borderRadius: 24, padding: 6, backgroundColor: '#fff', elevation: 3, shadowColor: '#000', shadowOpacity: 0.12, shadowOffset: { width: 0, height: 1 }, marginHorizontal: 4 }}>
-          <FontAwesome5 name="instagram" size={40} color="#C13584" brand />
-        </View>
-        <View style={{ borderRadius: 24, padding: 6, backgroundColor: '#fff', elevation: 3, shadowColor: '#000', shadowOpacity: 0.12, shadowOffset: { width: 0, height: 1 }, marginHorizontal: 4 }}>
-          <FontAwesome5 name="facebook-f" size={40} color="#1877F3" brand />
-        </View>
-      </View>
-      {/* <View style={styles.navBar}>
-        <TouchableOpacity onPress={handlePress} style={styles.iconButton}>
-          <Icon name="youtube" size={28} color="#FF0000" solid />
-        </TouchableOpacity>
-      </View> */}
-
-      {/* yt player when icon is clicked */}
-      {showPlayer && (
-        <View style={styles.playerContainer}>
-          <YouTubePlayer />
-        </View>
-      )}
-    </SafeAreaView>
+          return <Ionicons name={iconName} size={size} color={color} />;
+        },
+      })}
+    >
+      <Tab.Screen name="Home" component={Home} />
+      <Tab.Screen name="Product" component={Product} />
+      <Tab.Screen name="Inventory" component={Inventory} />
+      <Tab.Screen name="Order's" component={OrderHistory} />
+    </Tab.Navigator>
   );
 };
 
-const styles = StyleSheet.create({
-  header: {
-    margin: 16,
-    borderRadius: 18,
-    overflow: 'hidden', 
-    elevation: 8,
-    shadowColor: '#000',
-    shadowOpacity: 0.18,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 8,
-  },
-  headerGradient: {
-    paddingHorizontal: 32,
-    paddingVertical: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: 36,
-    fontWeight: 'bold',
-    color: '#fff',
-    letterSpacing: 2,
-    textShadowColor: 'rgba(0,0,0,0.18)',
-    textShadowOffset: { width: 1, height: 2 },
-    textShadowRadius: 4,
-  },
-  navBar: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  iconButton: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    padding: 4,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 1 },
-  },
-  playerContainer: {
-    flex: 1,
-  },
-  proFilterRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-    marginBottom: 2,
-    gap: 12,
-  },
-  proFilterLabel: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#ff9800',
-    marginRight: 8,
-  },
-  proFilterState: {
-    textAlign: 'center',
-    fontSize: 14,
-    color: '#888',
-    marginBottom: 8,
-  },
-});
+// ✅ Main Stack Navigation
+const App = () => {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator
+        initialRouteName="SignIn"
+        screenOptions={{ headerShown: false }}
+      >
+        <Stack.Screen name="SignIn" component={SignIn} />
+        <Stack.Screen name="CustomBottomTabs" component={BottomTabs} />
+        <Stack.Screen name="Home" component={Home} />
+        <Stack.Screen name="Product" component={Product} />
+        <Stack.Screen name="Inventory" component={Inventory} />
+        <Stack.Screen name="ProfileScreen" component={ProfileScreen} />
+        <Stack.Screen name="ProductDetails" component={ProductDetails} />
+        <Stack.Screen name="OrderHistory" component={OrderHistory} />
+        <Stack.Screen name="AddToCart" component={AddToCart} />
+        <Stack.Screen name="Checkout" component={Checkout} />
+        <Stack.Screen name="OrderCancel" component={OrderCancel}/>
+        <Stack.Screen name="OrderConfirm" component={OrderConfirm} />
+        <Stack.Screen name="OrderDetail" component={OrderDetail} />
+        <Stack.Screen name="GetOrderDetails" component={GetOrderDetails} />
+        <Stack.Screen name='HierarchyScreen' component={HierarchyScreen} />
+        {/* <Stack.Screen name="Product" component={Product} /> */}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+};
 
 export default App;

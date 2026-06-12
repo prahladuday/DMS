@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .container
+        {
+            display: grid;
+            /* grid-template-columns: 200px 100px 200px 100px; */
+            /* grid-template-rows: 200px 300px; */
+            /* grid-template-columns: 1fr 1fr 2fr;  */
+            /* //fraction */
+            /* grid-template-columns: repeat(3, 1fr); */
+            grid-gap: 20px;
+            grid-auto-rows: 200px; 
+            /* set the row height */
+            grid-auto-columns: 500px;
+            /* set the row height */
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        }
+        .item
+        {
+            border: 1px solid red;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="item">1 Lorem ipsum dolor, sit amet consectetur adipisicing elit. Dolorem vero harum enim iste molestias dicta voluptas ipsa incidunt dolores repudiandae neque, assumenda reiciendis explicabo corrupti non distinctio fugit, nemo quis!
+            Lorem ipsum dolor, sit amet consectetur adipisicing elit. Dolorem vero harum enim iste molestias dicta voluptas ipsa incidunt dolores repudiandae neque, assumenda reiciendis explicabo corrupti non distinctio fugit, nemo quis!
+            Lorem ipsum dolor, sit amet consectetur adipisicing elit. Dolorem vero harum enim iste molestias dicta voluptas ipsa incidunt dolores repudiandae neque, assumenda reiciendis explicabo corrupti non distinctio fugit, nemo quis!
+            
+
+
+        </div>
+        <div class="item">2</div>
+        <div class="item">3</div>
+        <div class="item">4</div>
+    </div>
+</body>
+</html>

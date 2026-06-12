@@ -1,0 +1,397 @@
+import React, { useEffect, useState } from "react";
+import {
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  Image,
+  TouchableOpacity,
+  TextInput,
+  Modal,
+  ActivityIndicator,
+} from "react-native";
+import Icon from "react-native-vector-icons/MaterialIcons";
+import { useNavigation, useRoute } from "@react-navigation/native";
+
+const Product = () => {
+  const [product, setProduct] = useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
+  const [filterText, setFilterText] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [showCard, setShowCard] = useState(false); // Modal visibility
+  const [categoryData, setCategoryData] = useState([]); // Category data
+  const [categoryData2, setCategoryData2] = useState([]); // New category data
+  const [loadingCategory2, setLoadingCategory2] = useState(false); // Loading state for the second category
+  const [loadingCategory, setLoadingCategory] = useState(false);
+
+  const imgUrl = "https://applubricant.newkabir.com/image/";
+  const catImg = "https://applubricant.newkabir.com/images/"
+  const navigation = useNavigation();
+  const route = useRoute();
+
+  const { selectedValue } = route.params || {};
+
+  const getProduct = async () => {
+    const url = "https://applubricant.newkabir.com/api/get_porduct";
+    try {
+      setLoading(true); // Start loader
+      let res = await fetch(url);
+      let json = await res.json();
+      // console.log("Product API Response: ", json);
+      if (json && json["Aboutsection List"]) {
+        setProduct(json["Aboutsection List"]);
+        setFilteredProducts(
+          selectedValue
+            ? json["Aboutsection List"].filter(
+                (item) => item.category === selectedValue
+              )
+            : json["Aboutsection List"]
+        );
+      }
+    } catch (error) {
+      console.error("Error fetching product data:", error);
+    } finally {
+      setLoading(false); // Stop loader
+    }
+  };
+
+  const getCategory = async () => {
+    const url1 = "https://applubricant.newkabir.com/api/get_categoryvehicle";
+    const url2 = "https://applubricant.newkabir.com/api/get_category"; 
+    setLoadingCategory(true);
+    setLoadingCategory2(true);
+
+    try {
+      let res1 = await fetch(url1);
+      let json1 = await res1.json();
+      console.log("Category API 1 Response: ", json1);
+      if (Array.isArray(json1["categoryList vehicle"])) {
+        setCategoryData(json1["categoryList vehicle"]);
+      }
+
+      let res2 = await fetch(url2);
+      let json2 = await res2.json();
+      console.log("Category API 2 Response: ", json2);
+      if (Array.isArray(json2["categoryList"])) {
+        setCategoryData2(json2["categoryList"]);
+      }
+    } catch (error) {
+      console.error("Error fetching category data:", error);
+    } finally {
+      setLoadingCategory(false);
+      setLoadingCategory2(false);
+    }
+  };
+
+  useEffect(() => {
+    getProduct();
+  }, [selectedValue]);
+
+  return (
+    <SafeAreaView style={{ flex: 1 }}>
+      <View style={styles.header}>
+        <TouchableOpacity
+          onPress={() => {
+            setShowCard(true);
+            getCategory();
+          }}
+          style={styles.plusButton}
+        >
+          <Icon name="filter-list" size={24} color="white" />
+        </TouchableOpacity>
+        <TextInput
+          style={styles.filterInput}
+          placeholder="Search products by name..."
+          value={filterText}
+          onChangeText={(text) => {
+            setFilterText(text);
+            setFilteredProducts(
+              product.filter((item) =>
+                item.productname.toLowerCase().includes(text.toLowerCase())
+              )
+            );
+          }}
+        />
+      </View>
+
+      {/* Modal */}
+      <Modal
+        visible={showCard}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowCard(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => setShowCard(false)}
+            >
+              <Icon name="close" size={20} color="black" />
+            </TouchableOpacity>
+            <Text style={styles.modalTitle}>Filter Options</Text>
+            <ScrollView contentContainerStyle={styles.modalScrollView}>
+              <View style={styles.modalSubTitleCard}>
+                <Text style={styles.modalSubTitle}>Vehicle</Text>
+              </View>
+              {loadingCategory ? (
+                <ActivityIndicator size="large" color="#0000ff" />
+              ) : categoryData.length ? (
+                <View style={styles.categoryCardContainer}>
+                  {categoryData.map((item) => (
+                    <TouchableOpacity
+                    key={item.id}
+                    style={styles.categoryCard}
+                    onPress={() => {
+                      setShowCard(false);
+                      setFilteredProducts(
+                        product.filter((prod) => 
+                          prod.vehicle
+                            ?.split(",") // Split the string into an array using ","
+                            .map((v) => v.trim()) // Remove any extra spaces
+                            .includes(item.value) // Check if the selected value matches
+                        )
+                      );
+                    }}
+                  >
+                  
+                      {/* <Image
+                        source={
+                          item.file
+                            ? { uri: imgUrl + item.image }
+                            : require("../src/resources/product1.png")
+                        }
+                        style={styles.categoryImage}
+                      /> */}
+                      <Image
+                        source={{ uri: catImg + item.image }
+                        }
+                        style={styles.categoryImage}
+                      />
+                      <Text style={styles.categoryText}>{item.value}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              ) : (
+                <Text>No categories found.</Text>
+              )}
+              <View style={styles.modalSubTitleCard}>
+                <Text style={styles.modalSubTitle}>Category</Text>
+              </View>
+              {loadingCategory2 ? (
+                <View style={styles.loaderContainer}>
+                      <ActivityIndicator size="large" color="#0000ff" />
+                </View>
+              ) : categoryData2.length ? (
+                <View style={styles.categoryCardContainer}>
+                  {categoryData2.map((item) => (
+                    <TouchableOpacity
+                      key={item.id}
+                      style={styles.categoryCard}
+                      onPress={() => {
+                        setShowCard(false);
+                        setFilteredProducts(
+                          product.filter((prod) => prod.category === item.value)
+                        );
+                      }}
+                    >
+                      <Image
+                        source={{ uri: catImg + item.image }
+                        }
+                        style={styles.categoryImage}
+                      />
+                      {/* <Image
+                        source={
+                          item.file
+                            ? { uri: catImg + item.image }
+                            : require("../src/resources/product1.png")
+                        }
+                        style={styles.categoryImage}
+                      /> */}
+                      {/* <Text>{ catImg + item.image}</Text> */}
+                      <Text style={styles.categoryText}>{item.value}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              ) : (
+                <Text>No second category found.</Text>
+              )}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      <ScrollView contentContainerStyle={styles.productList}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+          {loading ? (
+            <View style={styles.loaderContainer}>
+              <ActivityIndicator size="large" color="#0000ff" />
+            </View>
+              
+          ) : filteredProducts.length ? (
+            filteredProducts.map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                style={styles.productContainer}
+                onPress={() =>
+                  navigation.navigate("ProductDetails", { productdata: item })
+                }
+              >
+                <View style={styles.productCardTr}>
+                  <Image
+                    source={
+                      item.file
+                        ? { uri: imgUrl + item.file }
+                        : require("../src/resources/product1.png")
+                    }
+                    style={styles.catproductImagetr}
+                  />
+                  <Text style={styles.ProductNameText}>{item.productname}</Text>
+                </View>
+              </TouchableOpacity>
+            ))
+          ) : (
+            <Text>No products found.</Text>
+          )}
+        </View>
+        <View style={{ paddingBottom: 60 }}></View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  categoryCardContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  loaderContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+},
+  categoryCard: {
+    width: "30%",
+    padding: 10,
+    backgroundColor: "#f8f8f8",
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 15,
+  },
+  categoryImage: {
+    width: 50,
+    height: 50,
+    resizeMode: "contain",
+    borderRadius: 5,
+  },
+  categoryText: {
+    fontSize: 16,
+    color: "#333",
+    marginTop: 10,
+    textAlign: "center",
+  },
+  header: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+    backgroundColor: "#009343",
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 10,
+    height: 60,
+  },
+  plusButton: {
+    width: 40,
+    height: 40,
+    backgroundColor: "#007a3a",
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 20,
+    marginRight: 10,
+  },
+  filterInput: {
+    flex: 1,
+    height: 40,
+    backgroundColor: "white",
+    borderRadius: 5,
+    paddingHorizontal: 10,
+  },
+  productList: {
+    paddingTop: 70, // Leave space for the fixed header
+    paddingHorizontal: 10,
+  },
+  ProductNameText: {
+    fontSize: 16,
+    fontWeight: "500",
+    color: "#009343",
+    marginTop: 10,
+    textAlign: "center",
+  },
+  productCardTr: {
+    padding: 10,
+    backgroundColor: "white",
+    borderRadius: 5,
+    alignItems: "center",
+    maxHeight: 250,
+  },
+  catproductImagetr: {
+    width: 150,
+    height: 150,
+    resizeMode: "contain",
+    borderRadius: 5,
+  },
+  productContainer: {
+    width: "48%",
+    marginBottom: 10,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent background
+    justifyContent: "flex-start",
+    alignItems: "center",
+  },
+  modalContent: {
+    width: "90%",
+    height:"80%",
+    backgroundColor: "white",
+    borderRadius: 5,
+    padding: 20,
+    top: '10%',
+    position: "relative",
+    elevation: 10,
+  },
+  modalScrollView: {
+    flexGrow: 1, // Ensures the ScrollView takes up all available space
+  },
+  closeButton: {
+    position: "absolute",
+    top: 10,
+    right: 10,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    marginBottom: 10,
+    color:'#009343',
+    paddingBottom:8,
+    borderBottomColor:'#d1cfcf',
+    borderBottomWidth:.5,
+  },
+  modalSubTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    marginBottom: 10,
+    color:'#2E77F8'
+  },
+  modalSubTitleCard:
+  {
+    textAlign:'left'
+  }
+});
+
+export default Product;
